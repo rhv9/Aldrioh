@@ -10,19 +10,6 @@
 
 void UpgradeMenuLayer::OnBegin()
 {
-	UIText* uiTitle = new UIText("Title", {0.0f, 0.0f}, {0, 0});
-	uiTitle->SetAnchorPoint(AnchorPoint::CENTER);
-	uiTitle->SetText("Laboratory");
-	uiTitle->SetFontSize(8);
-	uiTitle->GetFontStyle().colour = Colour::WHITE;
-	uiManager.AddUIObject(uiTitle);
-
-	UIText* uiName = new UIText("Name", { 0.0f, -3.0f }, { 0, 0 });
-	uiName->SetAnchorPoint(AnchorPoint::CENTER);
-	uiName->SetText("Schnitzen!");
-	uiName->SetFontSize(2);
-	uiName->GetFontStyle().colour = Colour::RED;
-	uiManager.AddUIObject(uiName);
 
 	UIButton* uiBackButton = new UIButton("Back_Button", { 1.0f, 1.0f }, {12.0f, 4.0f});
 	uiBackButton->SetAnchorPoint(AnchorPoint::RIGHT_BOTTOM);
@@ -46,6 +33,13 @@ void UpgradeMenuLayer::OnBegin()
 	uiImage->SetSubTexture(Sprites::get(Sprites::lab_glass));
 	uiImage->SetAnchorPoint(AnchorPoint::CENTER);
 	uiManager.AddUIObject(uiImage);
+
+	UIText* uiTitle = new UIText("Title", { 0.0f, 0.0f }, { 0, 0 });
+	uiTitle->SetAnchorPoint(AnchorPoint::CENTER);
+	uiTitle->SetText("Laboratory");
+	uiTitle->SetFontSize(8);
+	uiTitle->GetFontStyle().colour = Colour::WHITE;
+	uiManager.AddUIObject(uiTitle);
 
 	uiManager.SetEditorModeActive(true);
 }

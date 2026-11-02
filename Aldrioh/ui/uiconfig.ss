@@ -1,5 +1,5 @@
 [UpgradeMenuUI-Title]
-Position=[-0.099113464,10.109024]
+Position=[0.39643097,34.39049]
 Size=[72.799995,8]
 AnchorPoint=4
 
@@ -15,7 +15,7 @@ AnchorPoint=6
 BackgroundCol=[0,0,1,1]
 
 [UpgradeMenuUI-lab glass]
-Position=[-8,0.5]
+Position=[-3,5.5]
 Size=[16,32]
 AnchorPoint=4
 
@@ -25,11 +25,12 @@ Size=[11.099999,3]
 AnchorPoint=4
 
 [UpgradeMenuUI-test_machine]
-Position=[-5,16]
+Position=[0,21]
 Size=[80,80]
 AnchorPoint=4
 
 [UpgradeMenuUI-test_machine_floor]
-Position=[-2.5,-13.5]
+Position=[-0,-14.5]
 Size=[88,64]
 AnchorPoint=4
+
