@@ -12,7 +12,7 @@ struct SpawnerWaveConfig
 class SpawnerWave : public IWaveLogic
 {
 public:
-	SpawnerWave(Level& level, const SpawnerWaveConfig& config, EnemyEntityType* enemyType) : IWaveLogic(level), config(config), type(enemyType) {}
+	SpawnerWave(Level& level, const SpawnerWaveConfig& config, std::vector<EnemyEntityType*> enemyTypes) : IWaveLogic(level), config(config), types(enemyTypes) {}
 	virtual ~SpawnerWave() override {}
 	virtual void OnCreate() override {}
 	virtual void OnUpdate(Timestep ts) override;
@@ -20,5 +20,5 @@ public:
 
 	float timer = 0.0f;
 	const SpawnerWaveConfig config;
-	EnemyEntityType* type;
+	std::vector<EnemyEntityType*> types;
 };

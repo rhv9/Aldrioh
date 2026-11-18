@@ -13,33 +13,31 @@ FixedWaveManager::FixedWaveManager(Scene& scene, Level& level) : scene(scene), l
 void FixedWaveManager::InitWaveConfig()
 {
 	SpawnerWaveConfig waveConfig;
-	waveConfig.cooldownMin = 1.3f;
-	waveConfig.cooldownMax = 2.5f;
+	waveConfig.cooldownMin = 0.3f;
+	waveConfig.cooldownMax = 2.3f;
 	waveConfig.maxEntities = 100.0f;
+	waveConfig.enemyLevel = 1;
 	waveQueue.emplace_back("Wave 1", 60,
 		std::vector<IWaveLogic*> {
-		new SpawnerWave(level, waveConfig, EnemyEntityTypes::Drone_Normal),
-		new SpawnerWave(level, waveConfig, EnemyEntityTypes::TwoWing_Small),
+		new SpawnerWave(level, waveConfig, { EnemyEntityTypes::Drone_Normal}),
 	});
 
-	waveConfig.enemyLevel = 2;
-	waveConfig.cooldownMin = 1.2f;
-	waveConfig.cooldownMax = 2.0f;
-	waveConfig.maxEntities = 100.0f;
+	waveConfig.cooldownMin = 0.2f;
+	waveConfig.cooldownMax = 1.3f;
+	waveConfig.maxEntities = 150.0f;
+	waveConfig.enemyLevel = 1;
 	waveQueue.emplace_back("Wave 2", 60,
 		std::vector<IWaveLogic*> {
-		new SpawnerWave(level, waveConfig, EnemyEntityTypes::Drone_EnergyCore),
-		new SpawnerWave(level, waveConfig, EnemyEntityTypes::Drone_Normal),
+		new SpawnerWave(level, waveConfig, { EnemyEntityTypes::Drone_Normal, EnemyEntityTypes::Drone_EnergyCore }),
 	});
 
-	waveConfig.enemyLevel = 3;
-	waveConfig.cooldownMin = 1.2f;
-	waveConfig.cooldownMax = 2.0f;
-	waveConfig.maxEntities = 100.0f;
+	waveConfig.cooldownMin = 0.2f;
+	waveConfig.cooldownMax = 1.9f;
+	waveConfig.maxEntities = 150.0f;
+	waveConfig.enemyLevel = 2;
 	waveQueue.emplace_back("Wave 3", 60,
 		std::vector<IWaveLogic*> {
-		new SpawnerWave(level, waveConfig, EnemyEntityTypes::Drone_EnergyCore),
-		new SpawnerWave(level, waveConfig, EnemyEntityTypes::Drone_Tank)
+		new SpawnerWave(level, waveConfig, {EnemyEntityTypes::Drone_EnergyCore, EnemyEntityTypes::Drone_Tank, EnemyEntityTypes::Drone_Mother}),
 	});
 
 	waveQueue.emplace_back("Wave 4", 60);

@@ -13,7 +13,7 @@ void SpawnerWave::OnUpdate(Timestep ts)
 		if (level.GetLevelStats().GetAliveEnemyCount() < config.maxEntities)
 		{
 			glm::vec2 spawnPos = level.GenerateRandomSpawnCoords();
-			type->create(level, spawnPos, 1, nullptr);
+			types[Math::Random::linearInt(0, types.size() - 1)]->create(level, spawnPos, 1, nullptr);
 		}
 	}
 }
