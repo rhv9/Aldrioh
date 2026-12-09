@@ -40,6 +40,7 @@ public:
 	BoundingArea GetScreenBorderOffsetByCamera(const glm::vec2& offset);
 	BoundingArea GetDeathArea();
 	Timestep GetElapsedTime() const { return levelTimeElapsed; }
+	void SetElapsedTime(float seconds) { levelTimeElapsed = seconds; }
 
 	// Algorithm to generate the spawn coords for enemies/asteroids
 	glm::vec2 GenerateRandomSpawnCoords();

@@ -189,7 +189,7 @@ void EntitySystem::HitboxSystem(Timestep ts, Scene& scene)
 
 }
 
-void EntitySystem::DeleteEnemyOutsideScreenSystem(Timestep ts, Scene& scene)
+void EntitySystem::EntityOutsideScreenSystem(Timestep ts, Scene& scene)
 {
 	// Only run every second
 	if (Game::Instance().GetTickCount() % Game::Instance().GetTicksTarget() != 0)
@@ -205,21 +205,34 @@ void EntitySystem::DeleteEnemyOutsideScreenSystem(Timestep ts, Scene& scene)
 	{
 		auto [tc, etc] = view.get<TransformComponent, EntityTypeComponent>(e);
 
-		if (etc.typeId == EnemyEntityTypes::Asteroid->entityId || etc.typeId.category == EntityCategory::Enemy || etc.typeId.category == EntityCategory::PlayerBullet)
+		// if outside boundaries
+		if (tc.position.x < bottomLeft.x || tc.position.y < bottomLeft.y ||
+			tc.position.x > topRight.x || tc.position.y > topRight.y)
 		{
-			// if outside boundaries then queue to delete
-			if (tc.position.x < bottomLeft.x || tc.position.y < bottomLeft.y ||
-				tc.position.x > topRight.x || tc.position.y > topRight.y)
-			{
-				Entity eWrapped = scene.WrapEntityHandle(e);
-				if (eWrapped.HasComponent<CoreEnemyStateComponent>())
-					eWrapped.GetComponent<CoreEnemyStateComponent>().addScoreOnDeath = false;
+			Entity eWrapped = scene.WrapEntityHandle(e);
 
-				// TODO: I don't think this should do it for all wiped enemies since it may not be an enemy
-				if (etc.typeId == EnemyEntityTypes::Asteroid->entityId || etc.typeId.category == EntityCategory::Enemy)
+			if (etc.typeId == EnemyEntityTypes::Asteroid->entityId || etc.typeId.category == EntityCategory::Enemy)
+			{
+				float chance = Math::Random::normalized();
+				if (chance < 0.15f)
+				{
 					lc.level->GetLevelStats().onEnemyWipedByBorder(etc.typeId);
-				eWrapped.QueueDestroy();
+
+					if (eWrapped.HasComponent<CoreEnemyStateComponent>())
+						eWrapped.GetComponent<CoreEnemyStateComponent>().addScoreOnDeath = false;
+
+					eWrapped.QueueDestroy();
+				}
+				else
+				{
+					glm::vec2 newSpawnPos = lc.level->GenerateRandomSpawnCoords();
+					eWrapped.GetTransformComponent().UpdateBothPos(newSpawnPos);
+				}
+
 			}
+			else if (etc.typeId.category == EntityCategory::PlayerBullet)
+				eWrapped.QueueDestroy();
+
 		}
 	}
 }

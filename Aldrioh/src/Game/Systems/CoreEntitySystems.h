@@ -10,5 +10,5 @@ namespace EntitySystem {
 
 	void HitboxSystem(Timestep ts, Scene& scene);
 
-	void DeleteEnemyOutsideScreenSystem(Timestep ts, Scene& scene);
+	void EntityOutsideScreenSystem(Timestep ts, Scene& scene);
 }

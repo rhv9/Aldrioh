@@ -12,7 +12,7 @@ FixedWaveManager::FixedWaveManager(Scene& scene, Level& level) : scene(scene), l
 
 void FixedWaveManager::InitWaveConfig()
 {
-	SpawnerWaveConfig waveConfig;
+	SpawnerWaveConfig waveConfig, waveConfig2;
 	waveConfig.cooldownMin = 0.3f;
 	waveConfig.cooldownMax = 2.3f;
 	waveConfig.maxEntities = 100.0f;
@@ -40,13 +40,70 @@ void FixedWaveManager::InitWaveConfig()
 		new SpawnerWave(level, waveConfig, {EnemyEntityTypes::Drone_EnergyCore, EnemyEntityTypes::Drone_Tank, EnemyEntityTypes::Drone_Mother}),
 	});
 
-	waveQueue.emplace_back("Wave 4", 60);
-	waveQueue.emplace_back("Wave 5", 60);
+	waveConfig.cooldownMin = 0.15f;
+	waveConfig.cooldownMax = 1.1f;
+	waveConfig.maxEntities = 200.0f;
+	waveConfig.enemyLevel = 2;
+	waveQueue.emplace_back("Wave 4", 60,
+		std::vector<IWaveLogic*> {
+		new SpawnerWave(level, waveConfig, { EnemyEntityTypes::Drone_EnergyCore, EnemyEntityTypes::Drone_Tank, EnemyEntityTypes::Drone_Mother }),
+	});
+
+	waveConfig.cooldownMin = 0.15f;
+	waveConfig.cooldownMax = 1.1f;
+	waveConfig.maxEntities = 200.0f;
+	waveConfig.enemyLevel = 3;
+
+	waveConfig2.cooldownMin = 0.9f;
+	waveConfig2.cooldownMax = 1.7f;
+	waveConfig2.maxEntities = 200.0f;
+	waveConfig2.enemyLevel = 3;
+
+	waveQueue.emplace_back("Wave 5", 60,
+		std::vector<IWaveLogic*> {
+		new SpawnerWave(level, waveConfig, { EnemyEntityTypes::Drone_Colourful }),
+		new SpawnerWave(level, waveConfig2, { EnemyEntityTypes::Drone_Mother }),
+	});
+
+	waveConfig.cooldownMin = 0.1f;
+	waveConfig.cooldownMax = 1.0f;
+	waveConfig.maxEntities = 250.0f;
+	waveConfig.enemyLevel = 3;
 	waveQueue.emplace_back("Wave 6", 60);
+
+	waveConfig.cooldownMin = 0.1f;
+	waveConfig.cooldownMax = 1.0f;
+	waveConfig.maxEntities = 250.0f;
+	waveConfig.enemyLevel = 4;
 	waveQueue.emplace_back("Wave 7", 60);
+
+	waveConfig.cooldownMin = 0.1f;
+	waveConfig.cooldownMax = 1.0f;
+	waveConfig.maxEntities = 250.0f;
+	waveConfig.enemyLevel = 4;
 	waveQueue.emplace_back("Wave 8", 60);
+
+	waveConfig.cooldownMin = 0.1f;
+	waveConfig.cooldownMax = 0.8f;
+	waveConfig.maxEntities = 250.0f;
+	waveConfig.enemyLevel = 4;
 	waveQueue.emplace_back("Wave 9", 60);
+
+	waveConfig.cooldownMin = 0.1f;
+	waveConfig.cooldownMax = 1.0f;
+	waveConfig.maxEntities = 250.0f;
+	waveConfig.enemyLevel = 5;
 	waveQueue.emplace_back("Wave 10", 60);
+	waveQueue.emplace_back("Wave 11", 60);
+	waveQueue.emplace_back("Wave 12", 60);
+	waveQueue.emplace_back("Wave 13", 60);
+	waveQueue.emplace_back("Wave 14", 60);
+	waveQueue.emplace_back("Wave 15", 60);
+	waveQueue.emplace_back("Wave 16", 60);
+	waveQueue.emplace_back("Wave 17", 60);
+	waveQueue.emplace_back("Wave 18", 60);
+	waveQueue.emplace_back("Wave 19", 60);
+	waveQueue.emplace_back("Wave 20", 60);
 
 	finishTime = waveQueue.front().durationSeconds;
 }
@@ -76,12 +133,14 @@ void FixedWaveManager::OnUpdate(Timestep ts)
 
 void FixedWaveManager::SetWave(int index)
 {
+	LOG_CRITICAL_IF_RETURN(index < 0 || index >= waveQueue.size(), "Trying to set wave index out of bounds!");
+
 	finishTime = 0;
 	for (int i = 0; i < index + 1; ++i)
-	{
 		finishTime += waveQueue[i].durationSeconds;
-	}
+
 	waveIndex = index;
+	level.SetElapsedTime(finishTime - waveQueue[index].durationSeconds);
 }
 
 void FixedWaveManager::OnImGuiDebugging()
@@ -91,12 +150,15 @@ void FixedWaveManager::OnImGuiDebugging()
 	{
 		WaveGroup& wave = waveQueue[i];
 		ImGui::PushID(i);
-
 		ImGui::PushStyleColor(ImGuiCol_Text, i == waveIndex ? ImVec4{ 1.0f, 1.0f, 0.0f, 1.0f } : ImVec4{ 1.0f, 1.0f, 1.0f, 1.0f });
-		ImGui::Text("%d:%s", i, wave.name.c_str());
-		ImGui::PopStyleColor();
+
+		if (ImGui::Button("Select"))
+		{
+			SetWave(i);
+		}
 		ImGui::SameLine();
-		ImGui::DragFloat("", &wave.durationSeconds);
+		ImGui::Text("%d:%s %.1fs", i, wave.name.c_str(), wave.durationSeconds);
+		ImGui::PopStyleColor();
 		ImGui::PopID();
 	}
 
