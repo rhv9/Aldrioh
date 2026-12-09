@@ -141,6 +141,7 @@ void FixedWaveManager::SetWave(int index)
 
 	waveIndex = index;
 	level.SetElapsedTime(finishTime - waveQueue[index].durationSeconds);
+	waveQueue[waveIndex].OnCreate();
 }
 
 void FixedWaveManager::OnImGuiDebugging()
