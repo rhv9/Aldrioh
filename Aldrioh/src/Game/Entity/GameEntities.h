@@ -30,6 +30,18 @@ struct EnemyEntityType : public EntityType
 	EnemyEntityType(EntityCategory category, const std::string& name);
 };
 
+
+struct GroupEnemyType : public EnemyEntityType
+{
+	// Group related
+	int enemyCount = 1;
+	float gap = 1.0f;
+	float angle = 0;
+	glm::vec2 dir{ 0 };
+
+	GroupEnemyType(EntityCategory category, const std::string& name);
+};
+
 namespace EntityTypes
 {
 	EXTERN_GAMEENTITIES EntityType* GE_GLOBAL_VARIABLE(Player);
@@ -58,4 +70,7 @@ namespace EnemyEntityTypes {
 	
 	EXTERN_GAMEENTITIES EnemyEntityType* GE_GLOBAL_VARIABLE(TwoWing_Small);
 	EXTERN_GAMEENTITIES EnemyEntityType* GE_GLOBAL_VARIABLE(Diamond_enemy);
+
+	EXTERN_GAMEENTITIES EnemyEntityType* GE_GLOBAL_VARIABLE(Group_Arrow_Drone);
+
 }

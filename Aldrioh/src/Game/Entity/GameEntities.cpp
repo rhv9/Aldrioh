@@ -29,12 +29,8 @@
 //======================
 // Entity factories
 //======================
-static Entity drone_create(EntityType& type, Level& level, const glm::vec2& pos, int lvl, void* data)
+static Entity base_drone_create(EntityType& type, Level& level, const glm::vec2& pos, int lvl, void* data)
 {
-
-	static auto OnDestroy_DroneDeath = [](Entity e) -> void {
-		};
-
 	Scene& scene = level.GetScene();
 	EnemyEntityType& typeCasted = *((EnemyEntityType*)&type);
 
@@ -57,22 +53,66 @@ static Entity drone_create(EntityType& type, Level& level, const glm::vec2& pos,
 	glm::vec2 collisionSize{ 0.5f };
 	enemy.AddComponent<CollisionComponent>(glm::vec3{ collisionSize / -2.0f, 0.0f }, collisionSize, true);
 	enemy.AddComponent<HealthComponent>(typeCasted.maxHp);
-	
+
 	auto& cesc = enemy.AddComponent<CoreEnemyStateComponent>();
 	cesc.onKillCallback = typeCasted.onKillCallback;
 	cesc.lvl = lvl;
+
+	return enemy;
+}
+
+static Entity drone_create(EntityType& type, Level& level, const glm::vec2& pos, int lvl, void* data)
+{
+	Scene& scene = level.GetScene();
+	EnemyEntityType& typeCasted = *((EnemyEntityType*)&type);
+
+	Entity enemy = base_drone_create(type, level, pos, lvl, data);
 
 	if (typeCasted.isStraight)
 		enemy.AddComponent<FollowPlayerStraightAIComponent>();
 	else
 		enemy.AddComponent<FollowPlayerAIComponent>();
 
-	//enemy.AddComponent<OnDestroyComponent>(OnDestroy_DroneDeath);
+	return enemy;
+}
 
+static Entity group_arrow_drone_create(EntityType& type, Level& level, const glm::vec2& pos, int lvl, void* data)
+{
+	Scene& scene = level.GetScene();
+	GroupEnemyType& typeData = *((GroupEnemyType*)&type);
 
+	if ((typeData.enemyCount & 2) == 0)
+		++typeData.enemyCount;
+
+	glm::vec2 targetPos = pos;
+	Entity enemy = base_drone_create(type, level, targetPos, lvl, data);
+	auto gaac = enemy.AddComponent<GroupArrowAIComponent>();
+	gaac.dir = typeData.dir;
+	gaac.speed = typeData.speed * 0.8f;
+	
+	glm::vec2 angleDir = Math::angleToNormalizedVector(typeData.angle);
+
+	for (int i = 0; i < typeData.enemyCount / 2; ++i)
+	{
+		targetPos = pos + angleDir * typeData.gap * (i + 1.0f);
+		enemy = base_drone_create(type, level, targetPos, lvl, data);
+		auto gaac = enemy.AddComponent<GroupArrowAIComponent>();
+		gaac.dir = typeData.dir;
+		gaac.speed = typeData.speed * 0.8f;
+	}
+	angleDir = Math::angleToNormalizedVector(-typeData.angle);
+	for (int i = 0; i < typeData.enemyCount / 2; ++i)
+	{
+		targetPos = pos + angleDir * typeData.gap * (i + 1.0f);
+		enemy = base_drone_create(type, level, targetPos, lvl, data);
+		auto gaac = enemy.AddComponent<GroupArrowAIComponent>();
+		gaac.dir = typeData.dir;
+		gaac.speed = typeData.speed * 0.8f;
+	}
 
 	return enemy;
 }
+
 
 void on_drone_killed(Level* level, Entity e)
 {
@@ -245,6 +285,15 @@ void EnemyInitGlobal()
 	Diamond_enemy->isStraight = true;
 	Diamond_enemy->onKillCallback = on_drone_killed;
 	Diamond_enemy->onCreateCallback = drone_create;
+
+	Group_Arrow_Drone = new GroupEnemyType { EntityCategory::Enemy, "Diamond_enemy" };
+	Group_Arrow_Drone->maxHp = 20.0f;
+	Group_Arrow_Drone->speed = 2.0f;
+	Group_Arrow_Drone->collectableDrop = CollectableType::JEWEL1;
+	Group_Arrow_Drone->spriteId = Sprites::drone_normal;
+	Group_Arrow_Drone->onKillCallback = on_drone_killed;
+	Group_Arrow_Drone->onCreateCallback = drone_create;
+
 }
 
 EnemyEntityType* EnemyEntityTypes::GetEnemyEntityType(entitytypeid_t id)
@@ -260,4 +309,8 @@ EnemyEntityType::EnemyEntityType(EntityCategory category, const std::string& nam
 				return Entity::Null;
 		};
 	onCreateCallback = default_create;
+}
+
+GroupEnemyType::GroupEnemyType(EntityCategory category, const std::string& name) : EnemyEntityType(category, name)
+{
 }

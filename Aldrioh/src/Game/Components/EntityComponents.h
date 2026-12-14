@@ -59,6 +59,17 @@ struct FollowPlayerStraightAIComponent
 	FollowPlayerStraightAIComponent(const FollowPlayerStraightAIComponent&) = default;
 };
 
+struct GroupArrowAIComponent
+{
+	bool follow = true;
+	glm::vec2 dir{ 0 };
+	glm::vec2 targetPos{ 0 };
+	float speed = 1.0f;
+
+	GroupArrowAIComponent() = default;
+	GroupArrowAIComponent(const GroupArrowAIComponent&) = default;
+};
+
 enum class HitVisualState : uint8_t
 {
 	NORMAL = 0,
